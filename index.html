@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>TurnFence · History inspector</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="turnfence.js"></script>
+    <script defer src="view.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <b class="brand"
+          ><svg viewBox="0 0 32 32" width="32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#ff5f35" />
+            <path
+              d="M7 9h18M12 10v14M19 14v10m0-8h6"
+              stroke="#171d21"
+              stroke-width="3.5"
+            /></svg
+          >TurnFence</b
+        ><small class="local">● &nbsp;LOCAL ONLY</small
+        ><button id="load">Load JSON ↗</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <small>01 &nbsp; / &nbsp; HISTORY INSPECTOR</small>
+          <h1>Where can you cut?</h1>
+          <p>
+            Keep each tool call with its results when trimming a conversation.
+          </p>
+        </div>
+        <label
+          >Example<select id="example">
+            <option value="good">Parallel calls</option>
+            <option value="bad">Missing result</option>
+            <option value="claude">Claude batch</option>
+          </select></label
+        >
+      </div>
+      <div class="layout">
+        <section class="panel">
+          <div class="bar">
+            <h2>Message trace</h2>
+            <small id="provider"></small>
+          </div>
+          <div class="key">
+            <span>● &nbsp; Retained</span><span>○ &nbsp; Dropped</span
+            ><span>◆ &nbsp; Pinned</span>
+          </div>
+          <ol id="trace"></ol>
+        </section>
+        <aside>
+          <section class="panel controls">
+            <div class="bar">
+              <h2>Trim preview</h2>
+              <small>02</small>
+            </div>
+            <div class="pad">
+              <label for="keep"
+                >Message budget <output id="value"></output
+              ></label>
+              <input id="keep" type="range" min="1" max="10" value="6" />
+              <p>Excludes leading system and developer messages.</p>
+              <div id="meter"></div>
+              <div class="result" aria-live="polite">
+                <small id="flag"></small>
+                <h3 id="headline"></h3>
+                <p id="why"></p>
+              </div>
+              <div id="problems"></div>
+              <button class="report" id="save">Save structural report ↓</button>
+            </div>
+          </section>
+          <p class="note">
+            Only message roles, positions and local call numbers appear in the
+            report. No message text or original IDs.
+          </p>
+        </aside>
+      </div>
+      <footer>
+        TurnFence &nbsp; / &nbsp; Client tool pairs only. Review conversation
+        meaning before replay.
+      </footer>
+    </main>
+    <dialog id="dialog">
+      <div class="bar">
+        <h2>Inspect a conversation</h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <div class="pad">
+        <p>
+          Paste an array or a JSON object with messages. Up to 2 MiB and 2,000
+          messages. Processed on this device.
+        </p>
+        <textarea
+          aria-label="History JSON"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder='{"messages": [...]}'
+          id="source"
+        ></textarea>
+        <input id="file" type="file" accept=".json,application/json" />
+        <p id="error" role="alert"></p>
+        <button id="apply">Inspect history →</button>
+      </div>
+    </dialog>
+  </body>
+</html>

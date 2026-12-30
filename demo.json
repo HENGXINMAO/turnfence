@@ -1,0 +1,37 @@
+{
+  "messages": [
+    { "role": "system", "content": "Use the demo catalog." },
+    { "role": "user", "content": "Compare the two studios." },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "north",
+          "type": "function",
+          "function": { "name": "lookup", "arguments": "{\"room\":\"north\"}" }
+        },
+        {
+          "id": "south",
+          "type": "function",
+          "function": { "name": "lookup", "arguments": "{\"room\":\"south\"}" }
+        }
+      ]
+    },
+    { "role": "tool", "tool_call_id": "south", "content": "12 seats" },
+    { "role": "tool", "tool_call_id": "north", "content": "18 seats" },
+    { "role": "assistant", "content": "North has six more seats." },
+    { "role": "user", "content": "Is it free on Friday?" },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "id": "slot",
+          "type": "function",
+          "function": { "name": "schedule", "arguments": "{}" }
+        }
+      ]
+    },
+    { "role": "tool", "tool_call_id": "slot", "content": "Available" },
+    { "role": "assistant", "content": "Yes." }
+  ]
+}
