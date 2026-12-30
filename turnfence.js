@@ -16,6 +16,9 @@ const TurnFence = (() => {
     x !== null && typeof x === "object" && !Array.isArray(x);
   const blocks = (x) => (Array.isArray(x?.content) ? x.content : []);
   const valid = (id) => typeof id === "string" && id.trim().length > 0;
+  const serverBlock = (type) =>
+    type === "server_tool_use" ||
+    (typeof type === "string" && type.endsWith("_tool_result"));
   function analyze(input, { format = "auto", keep } = {}) {
     const messages = Array.isArray(input) ? input : input?.messages;
     if (!Array.isArray(messages) || !messages.length || !messages.every(record))
@@ -26,8 +29,11 @@ const TurnFence = (() => {
       (m) => "tool_calls" in m || "tool_call_id" in m || m.role === "tool",
     );
     const claude = messages.some((m) =>
-      blocks(m).some((b) =>
-        ["tool_use", "tool_result", "server_tool_use"].includes(b?.type),
+      blocks(m).some(
+        (b) =>
+          b?.type === "tool_use" ||
+          b?.type === "tool_result" ||
+          serverBlock(b?.type),
       ),
     );
     if (format === "auto") format = claude ? "anthropic" : "openai";
@@ -82,10 +88,7 @@ const TurnFence = (() => {
             if (b?.type === "tool_use") {
               if (m.role !== "assistant") issue("wrong_role", i, path);
               else calls.push({ id: b.id, path: path + "/id" });
-            } else if (
-              b?.type === "server_tool_use" ||
-              String(b?.type).endsWith("_tool_result")
-            )
+            } else if (serverBlock(b?.type))
               issue("unsupported", i, path);
           }
         }
