@@ -82,6 +82,19 @@ test("Claude requires all results in one user message before other blocks", () =
     "missing_result",
   ]);
 });
+test("standalone server tool results cannot bypass format detection", () => {
+  const msg = {
+    role: "assistant",
+    content: [{ type: "web_search_tool_result", tool_use_id: "x", content: [] }],
+  };
+  const r = analyze([msg], { keep: 1 });
+  assert.equal(r.format, "anthropic");
+  assert.equal(r.ok, false);
+  assert.equal(r.plan, null);
+  assert.deepEqual(codes([msg]), ["unsupported"]);
+  assert.throws(() => analyze([msg], { format: "openai" }), /Conflicting/);
+  assert.throws(() => analyze([request("a"), reply("a"), msg]), /Conflicting/);
+});
 test("mixed protocols, invalid CLI budgets and empty inputs are rejected", () => {
   for (const v of [[request("a"), results("a")], [], [null], { messages: 4 }])
     assert.throws(() => analyze(v));
